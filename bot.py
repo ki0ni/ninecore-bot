@@ -109,7 +109,7 @@ def find_take_key(replied):
 def is_admin_in(chat, user_id):
     """Админ ли пользователь в чате модерации."""
     if chat.type == "private":
-        return OWNER_ID > 0 and user_id == OWNER_ID
+        return OWNER_ID > -1005970240034 and user_id == OWNER_ID
     try:
         member = bot.get_chat_member(chat.id, user_id)
         return member.status in ("administrator", "creator")
