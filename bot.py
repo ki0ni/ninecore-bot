@@ -16,10 +16,10 @@ TOKEN = (
     or "8964567257:AAEe6zvuqYf-lCQ6m4eNa2-kK4EleywpWdQ"
 )
 
-# ЛИЧНЫЙ ID владельца: ПОЛОЖИТЕЛЬНОЕ число (без минуса и без -100).
-# Узнать: напиши боту в личку /send или /id, он покажет твой ID.
-# Пока здесь 0, команда /send (рассылка) не работает.
-OWNER_ID = -1005970240034
+# Необязательно. Команда /send (рассылка) работает для админов админ-группы,
+# так что личный ID вписывать не нужно. Если хочешь получать тейки ещё и в личку,
+# впиши сюда свой личный ID (положительное число, узнать через /id в личке с ботом).
+OWNER_ID = 0
 
 # Админ-группа, куда приходят тейки на модерацию
 ADMIN_GROUP_ID = -1005970240034
@@ -109,12 +109,23 @@ def find_take_key(replied):
 def is_admin_in(chat, user_id):
     """Админ ли пользователь в чате модерации."""
     if chat.type == "private":
-        return OWNER_ID > -1005970240034 and user_id == OWNER_ID
+        return OWNER_ID > 0 and user_id == OWNER_ID
     try:
         member = bot.get_chat_member(chat.id, user_id)
         return member.status in ("administrator", "creator")
     except Exception as e:
         print(f"Не удалось проверить админа {user_id}: {e}")
+        return False
+
+
+def is_owner(user_id):
+    """Владелец: OWNER_ID или админ/создатель админ-группы."""
+    if OWNER_ID > 0 and user_id == OWNER_ID:
+        return True
+    try:
+        member = bot.get_chat_member(ADMIN_GROUP_ID, user_id)
+        return member.status in ("administrator", "creator")
+    except Exception:
         return False
 
 
@@ -158,19 +169,10 @@ def start_broadcast(message):
     if message.chat.type != "private":
         return
 
-    if OWNER_ID <= 0:
-        bot.send_message(
-            message.chat.id,
-            f"⚠️ OWNER_ID не задан в коде. Твой ID: <code>{message.from_user.id}</code>\n"
-            "Впиши его в OWNER_ID и перезапусти бота.",
-            parse_mode="HTML",
-        )
+    if not is_owner(message.from_user.id):
         return
 
-    if message.from_user.id != OWNER_ID:
-        return
-
-    waiting_broadcast.add(OWNER_ID)
+    waiting_broadcast.add(message.from_user.id)
     bot.send_message(
         message.chat.id,
         f"📢 <b>Режим рассылки включён!</b> (В базе сейчас: <b>{len(USERS)}</b> чел.)\n\n"
