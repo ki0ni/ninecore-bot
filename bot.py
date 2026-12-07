@@ -172,7 +172,7 @@ def receive_take(message):
     user = message.from_user
 
     if is_anon:
-        footer = "\n\n#тейк @N1neCore_bot | NineCore"
+        footer = "\n\n#тейк @nineecore_bot | NineCore"
     else:
         author = f"@{user.username}" if user.username else user.first_name
         footer = f"\n\n✍️ От: {author}\n#тейк @nineecore_bot | NineCore"
